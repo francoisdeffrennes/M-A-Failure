@@ -13,6 +13,7 @@ losses would such a warning have flagged?
 | Ranking quality (AUC), regularised logistic model | 0.700 [0.668, 0.730]; literature benchmark 0.696 (difference +0.004 [-0.028, +0.035], not significant) |
 | Failure rate, safest to riskiest fifth | 11% -> 20% -> 23% -> 36% -> 50% |
 | Alert rule (flag the top third by past deals) | flags 37% of deals, catches 58% of failures and $117bn of $286bn of impairments; flagged deals fail 2.3x as often |
+| With 2002-2009 Bloomberg history in training | AUC 0.730 vs 0.699, difference +0.031 [+0.002, +0.057] (declared run); robustness run on the completed download +0.022 [-0.008, +0.049]; over 2010-2022 +0.019 / +0.029 [+0.007, +0.050] |
 | Stock market (2,067 deals, 2014-2022) | median riskiest vs safest: -23 pts over 3 years (p = 0.004, exploratory); declared mean test: -8 pts (p = 0.28) |
 
 **Audit note.** The pre-registered run trained the model for fiscal year Y on all deals of years <= Y-3. A final audit
@@ -21,6 +22,14 @@ results now use `realtime.py`: every deal is scored by a model trained only on o
 10-K was filed. The pre-registered run (AUC 0.707 for gradient boosting; 0.727 for a tuned logistic model, +0.034 over
 the literature) is kept in `outputs/final`, `outputs/tuning` for transparency; its advantage over the literature does
 not survive the correction.
+
+**Extension with longer history (`HISTORY_PLAN.md`).** Bloomberg fundamentals of Russell 3000 members (2001-2012)
+give 1,153-1,397 older acquisitions (fiscal 2002-2009, goodwill-decline label), added to the training data only. The
+test was declared before the download, amended (data actually obtained) before any model was fitted on it, and run
+once; a robustness run on the completed download was declared before it was run. Both are reported in
+`outputs/history`, `outputs/history_complete` and `outputs/history/summary.csv` (Figure 6). With more history the
+AI tool beats the literature benchmark in all four comparisons by 2-3 AUC points; the difference is significant in two
+of the four. Logs of the run attempts: `outputs/history_note.txt`.
 
 The manuscript gives the full analysis, the benchmarks and the limitations.
 
@@ -48,7 +57,12 @@ src/                     all code, one script per step (each file starts with a 
   realtime.py            9  CORRECTED real-time walk-forward (main results)
   corrected_results.py  10  Tables 1-4, alert rule, case studies, stock tests on the corrected predictions
   figures.py            11  Figures 1-5
+  make_bloomberg_history.py, make_bloomberg_history_complement.py  Bloomberg Excel files for the 2001-2012 history
+  bloomberg_history.py  12  history acquisition events and goodwill-decline labels (licensed input, not included)
+  realtime_history.py   13  real-time walk-forward with the history added to training (declared run + robustness)
+  history_results.py    14  history tables and Figure 6
 tests/test_pipeline.py      checks: real-time labels, training windows, training-only preprocessing, BHAR, tuning
+HISTORY_PLAN.md             history extension: plan, amendment and robustness run, each written before its run
 PREREGISTRATION.md          hypotheses, models and settings frozen before the final test (code hash 8a18c19d6666548c)
 STOCK_TEST_PLAN.md          stock test declared before the Bloomberg data were downloaded
 outputs/                    every result table (CSV), console logs and figures used in the manuscript
@@ -83,6 +97,7 @@ building the dataset takes under an hour; the models, tuning and real-time walk-
 | Monthly prices of listed acquirers | Yahoo Finance chart API (downloaded 2026-11-25) | public, re-downloaded by the code |
 | US market and risk-free returns | [Kenneth French data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | public |
 | Monthly total-return index of delisted acquirers | Bloomberg (`TOT_RETURN_INDEX_GROSS_DVDS`) | licensed: **not included** |
+| Total assets, goodwill, cash paid for acquisitions 2001-2012, Russell 3000 members 2001-2009 | Bloomberg (`BS_TOT_ASSET`, `BS_GOODWILL`, `CF_CASH_FOR_ACQUIS_SUBSIDIARIES`, original-reported) | licensed: **not included**; saved predictions are |
 
 The Bloomberg prices are not redistributed. `outputs/bloomberg_template.xlsx` re-downloads them on any Bloomberg
 terminal (save the filled file as `data/bloomberg/bloomberg_prices.xlsx`). Without it, the stock test runs on Yahoo

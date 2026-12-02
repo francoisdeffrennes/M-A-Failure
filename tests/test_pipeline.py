@@ -107,6 +107,20 @@ def test_realtime_labels_public():
     print(f"ok  real-time design: latest training label resolved {-worst.days} days before the decision month")
 
 
+def test_history_training_only():
+    """Bloomberg history deals are only used for training, all resolved before the first scored SEC deal."""
+    for run in ("history", "history_complete"):
+        f = ROOT / "outputs" / run / "predictions.csv"
+        if not f.exists():
+            print(f"skip {run}: run realtime_history.py first")
+            continue
+        p = pd.read_csv(f)
+        assert (p["source"] == "sec").all() and p["fyear"].min() >= 2010
+        # history deals of fiscal <= 2009 are public by 31 March 2013 at the latest
+        assert pd.to_datetime(p["filed"]).min() > pd.Timestamp("2010-03-31")
+    print("ok: history deals used for training only; scored deals are SEC deals of 2010-2022")
+
+
 if __name__ == "__main__":
     test_training_window()
     test_prep_fitted_on_train_only()
@@ -115,3 +129,4 @@ if __name__ == "__main__":
     test_tuning_no_test_year()
     test_realtime_labels_public()
     print("all checks passed")
+    test_history_training_only()

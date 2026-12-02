@@ -33,3 +33,19 @@ python src/realtime.py               # 11. CORRECTED real-time walk-forward (mai
 python src/corrected_results.py      # 12. Tables 1-3 and case studies on the corrected predictions
 python src/figures.py                # 13. Figures 1-5
 python tests/test_pipeline.py        # 14. checks: no look-ahead, real-time labels, preprocessing, BHAR, tuning
+
+# 15-16. Extension with Bloomberg history 2002-2009 (HISTORY_PLAN.md). Needs licensed data, not in this repository:
+#   python src/make_bloomberg_history.py  -> outputs/bloomberg_history/stage1_part*.xlsx (needs
+#   data/bloomberg/bloomberg_univers.xlsx, the Russell 3000 members from BDS("RAY Index","INDX_MWEIGHT_HIST")).
+#   Open each file on a Bloomberg terminal, paste values, save as data/bloomberg/history/FD1..FD5.xlsx.
+if ls data/bloomberg/history/FD*.xlsx >/dev/null 2>&1; then
+  python src/bloomberg_history.py               # history events and goodwill-decline labels
+  python src/realtime_history.py --force        # 15a. declared run (once; --force = reproduction)
+  if [ -d data/bloomberg/history/complete ]; then
+    python src/bloomberg_history.py --complete
+    python src/realtime_history.py --complete --force   # 15b. robustness run on the completed download
+  fi
+else
+  echo "No Bloomberg history files: using the saved predictions in outputs/history*."
+fi
+python src/history_results.py        # 16. summary tables and Figure 6 from the saved history predictions

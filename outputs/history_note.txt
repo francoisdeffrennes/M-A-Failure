@@ -1,0 +1,3 @@
+2026-11-27 12:45 first launch crashed in tuning for 2010 (a feature entirely missing in history-only training data -> NaN median) before any prediction; Prep now imputes 0 for such columns (no effect on SEC-only runs); relaunched with --force.
+2026-11-27 12:48 second launch crashed (gradient boosting cannot bin a feature entirely missing in history-only training sets, 2010 tuning) before any prediction. model.py change reverted; instead realtime_history.py sets features that are entirely missing in a training set to 0 in that fit (no effect when the training set contains SEC deals). Relaunched with --force.
+2026-11-27 13:05 robustness run (--complete) done once: primary +0.022 [-0.008,+0.049]; secondary +0.029 [+0.007,+0.050]. Both runs reported.
