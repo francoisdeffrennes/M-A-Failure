@@ -6,6 +6,7 @@
 4. BHAR with delisting: after the last return, the money earns the market return.
 5. Tuning never looks at the test year.
 6. Corrected (real-time) design: every training label was public before the scored deal's filing month.
+7. Bloomberg history (2002-2009) is used for training only; every scored deal is an SEC deal of 2010-2022.
 """
 import sys
 from pathlib import Path
