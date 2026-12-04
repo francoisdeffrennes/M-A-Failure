@@ -56,6 +56,7 @@ src/                     all code, one script per step (each file starts with a 
   robustness_lag.py         robustness: training on deals <= Y-4
   realtime.py            9  CORRECTED real-time walk-forward (main results)
   corrected_results.py  10  Tables 1-4, alert rule, case studies, stock tests on the corrected predictions
+  turnover.py              portfolio turnover and trading-cost sensitivity (20/50/100 bps)
   figures.py            11  Figures 1-5
   make_bloomberg_history.py, make_bloomberg_history_complement.py  Bloomberg Excel files for the 2001-2012 history
   bloomberg_history.py  12  history acquisition events and goodwill-decline labels (licensed input, not included)
@@ -98,6 +99,14 @@ building the dataset takes under an hour; the models, tuning and real-time walk-
 | US market and risk-free returns | [Kenneth French data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) | public |
 | Monthly total-return index of delisted acquirers | Bloomberg (`TOT_RETURN_INDEX_GROSS_DVDS`) | licensed: **not included** |
 | Total assets, goodwill, cash paid for acquisitions 2001-2012, Russell 3000 members 2001-2009 | Bloomberg (`BS_TOT_ASSET`, `BS_GOODWILL`, `CF_CASH_FOR_ACQUIS_SUBSIDIARIES`, original-reported) | licensed: **not included**; saved predictions are |
+
+**Reproducing without a Bloomberg terminal.** The repository is public. Everything built from free data (SEC, Yahoo,
+Kenneth French) is re-downloaded and recomputed by the code. Bloomberg data are licensed, so they are not included;
+instead the repository keeps the derived files every Bloomberg-based result needs - event-level three-year returns
+(`outputs/stock_test/stock_test_events.csv`, Table 3) and the model predictions of the history extension
+(`outputs/history*/predictions.csv`, Table 5 and Figure 6) - so all tables and figures can be checked without a terminal.
+The Excel templates (`outputs/bloomberg_template.xlsx`, `src/make_bloomberg_history.py`) re-download the raw data on
+any Bloomberg terminal.
 
 The Bloomberg prices are not redistributed. `outputs/bloomberg_template.xlsx` re-downloads them on any Bloomberg
 terminal (save the filled file as `data/bloomberg/bloomberg_prices.xlsx`). Without it, the stock test runs on Yahoo

@@ -31,6 +31,7 @@ python src/market_checks.py          # 9. descriptive market checks quoted in th
 python src/robustness_lag.py         # 10. robustness: training on deals <= Y-4
 python src/realtime.py               # 11. CORRECTED real-time walk-forward (main results after the audit)
 python src/corrected_results.py      # 12. Tables 1-3 and case studies on the corrected predictions
+python src/turnover.py               # 12b. portfolio turnover and trading-cost check
 python src/figures.py                # 13. Figures 1-5
 python tests/test_pipeline.py        # 14. checks: no look-ahead, real-time labels, preprocessing, BHAR, tuning
 
