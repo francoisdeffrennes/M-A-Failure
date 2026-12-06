@@ -1,0 +1,9 @@
+indicator,fail_rate_favourable,fail_rate_unfavourable
+Deal size / buyer assets (small vs large),0.23696682464454977,0.3578199052132701
+Paid in shares (cash vs shares),0.23618090452261306,0.35768261964735515
+Buyer size (large vs small),0.1990521327014218,0.3578199052132701
+Profitability (ROA) (high vs low),0.2010443864229765,0.3932291666666667
+Impairment in the 3 prior years (no vs yes),0.2283878504672897,0.43467336683417085
+Operating cash flow / assets (high vs low),0.1804733727810651,0.4349112426035503
+Buyer valuation (market / book) (high vs low),0.12561576354679804,0.45320197044334976
+Sector (Construction vs Agri/Mining),0.0975609756097561,0.5882352941176471

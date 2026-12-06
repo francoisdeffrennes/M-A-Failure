@@ -39,7 +39,10 @@ def read(src=SRC):
                                      for v in ("assets", "goodwill", "cash_acq")}}))
     p = pd.concat(long, ignore_index=True)
     p["goodwill"] = p["goodwill"].where(p["assets"].notna())   # goodwill without assets = misaligned year
-    p.loc[p["assets"].notna() & p["goodwill"].isna(), "goodwill"] = 0.0   # no goodwill reported = none
+    # no goodwill reported = none. Known limitation (second audit): when Bloomberg returns "#N/A N/A" for goodwill in a
+    # year after the deal, this 0 counts as a fall in goodwill; 21 of the 398 failures of the declared run (22 of 457
+    # in the robustness run) come only from such a cell. Kept as declared; reported as a limitation.
+    p.loc[p["assets"].notna() & p["goodwill"].isna(), "goodwill"] = 0.0
     return p.sort_values(["figi", "fyear"]).reset_index(drop=True)
 
 

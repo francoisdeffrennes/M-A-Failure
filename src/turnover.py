@@ -3,7 +3,8 @@
 Same holdings as corrected_results.py (enter the month after the acquisition-year 10-K, hold 36 months, equal
 weight, Yahoo prices). Monthly turnover = (stocks entering + stocks leaving) / (2 x stocks held), the share of the
 portfolio replaced each month, plus the drift back to equal weights. Also re-computes the low-minus-high alpha with
-50 and 100 bps per trade instead of 20.
+50 and 100 bps per trade instead of 20. Note: portfolio.py charges the cost on entries and exits only (about 55% of the
+turnover); the monthly rebalancing drift (about 45%) is reported here but not charged in the alpha.
 Output: outputs/corrected/turnover.csv
 """
 from pathlib import Path

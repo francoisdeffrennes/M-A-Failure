@@ -42,3 +42,31 @@ predictions; the manuscript reports them as the main results. `tests/test_pipeli
 - Presentation script shortened from 533 to 292 words to fit the strict two-minute limit.
 - Manuscript wording: success metrics vs what was pre-registered, public-float definition of valuation, combined
   impairment tag, Bloomberg manual name review (18 companies), case-study deal values.
+
+# Second audit (2026-12-06)
+
+Clean reproduction from a fresh clone (Python 3.13, pinned requirements, SEC/Yahoo/French re-downloaded, Bloomberg
+files supplied locally and never committed). All main results reproduce: Tables 1, 2, 4 and 5, quintiles, case
+studies, drivers, portfolios and turnover match the committed outputs; real-time AUCs are identical.
+
+## Problems found and fixed in the code
+- **Runs without Bloomberg overwrote the declared stock test.** `run_everything.sh` (and notebook cell B5) ran
+  `stock_test.py --force` even without `data/bloomberg/bloomberg_prices.xlsx`, replacing Table 3 with a Yahoo-only
+  result (N = 1,544, OLS -12.0, p = 0.17). The declared test is now re-run only when the Bloomberg file exists;
+  otherwise Table 3 is rebuilt from the saved event-level returns.
+- **Silent Yahoo truncation.** Some Yahoo answers contain only a few recent months (ROKU, PCRX, UTZ, ACA, ITGR, RAMP,
+  CBZ); in the committed run Arcosa, Integer and LiveRamp silently lost their BHAR. `fetch_prices.py` now warns.
+- **Numbers without a producing script.** The 88% proxy agreement (Section 2.7) is now written by
+  `history_proxy_check.py`; the Section 3.2 driver rates by `figures.py` (`drivers.csv`); the regularisation
+  diagnostic (Section 3.6) by `regularisation_check.py` (exploratory, penalty chosen with hindsight).
+- **Tests.** New check that real-time tuning folds use only labels public at the decision date; the history check now
+  runs before "all checks passed"; tests run once, at the end of `run_everything.sh`.
+- Removed the orphan `outputs/history/table2_alert_rule.csv` (not produced or read by any script).
+- Documented limitations: trading costs are charged on entries and exits only (about 55% of turnover); Bloomberg
+  "#N/A" goodwill after a deal counts as a fall to zero (21 of 398 history failures).
+
+## Manuscript and slides
+Corrected: Table 3 real-time median CI upper bound -10.1 (not -10.2); alert rule catches 36% (not 37%) of failures in
+Section 3.6; proxy agreement 88% (not 87.5%). Wording: alert flags 37% of deals; `prior_impair` window t-2..t; serial
+threshold 5%; plans were committed together with their results (dates self-reported); the history run's two earlier
+launches crashed before scoring. Slides: history training set "up to 3,261 deals with known outcomes" (not 4,442).

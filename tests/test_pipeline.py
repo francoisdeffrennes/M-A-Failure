@@ -7,6 +7,8 @@
 5. Tuning never looks at the test year.
 6. Corrected (real-time) design: every training label was public before the scored deal's filing month.
 7. Bloomberg history (2002-2009) is used for training only; every scored deal is an SEC deal of 2010-2022.
+8. Real-time tuning folds: validation labels public before the test year's first filing, fold-training labels public
+   before the validation year's first filing.
 """
 import sys
 from pathlib import Path
@@ -108,6 +110,41 @@ def test_realtime_labels_public():
     print(f"ok  real-time design: latest training label resolved {-worst.days} days before the decision month")
 
 
+def test_realtime_tuning_folds():
+    """Every fold used by realtime.choose respects the real-time rule (synthetic data)."""
+    import realtime
+    import tuning
+    rng = np.random.default_rng(2)
+    ev = pd.DataFrame({"fyear": np.repeat(np.arange(2005, 2020), 80)})
+    for c in md.NUMERIC:
+        ev[c] = rng.normal(size=len(ev))
+    ev["sector"] = rng.choice(["A", "B"], len(ev))
+    ev["fail"] = (rng.random(len(ev)) < 0.3).astype(float)
+    ev["filed_dt"] = pd.to_datetime((ev["fyear"] + 1).astype(str) + "-01-15") + pd.to_timedelta(rng.integers(0, 330, len(ev)), "D")
+    ev["resolved"] = ev["filed_dt"] + pd.to_timedelta(rng.integers(1000, 1300, len(ev)), "D")   # t+3 10-K
+    seen = []
+    orig = tuning.predict
+
+    def spy(kind, params, tr, te):
+        seen.append((tr, te))
+        return orig(kind, params, tr, te)
+
+    tuning.predict = spy
+    try:
+        Y = 2019
+        realtime.choose("Logit", tuning.LOGIT_GRID[:2], ev, Y)
+    finally:
+        tuning.predict = orig
+    assert seen, "no fold was built"
+    cut_Y = ev.loc[ev["fyear"] == Y, "filed_dt"].min()
+    for tr, va in seen:
+        V = va["fyear"].iloc[0]
+        assert va["fyear"].nunique() == 1 and V <= Y - 3
+        assert va["resolved"].max() < cut_Y, "validation label not yet public in the test year"
+        assert tr["resolved"].max() < ev.loc[ev["fyear"] == V, "filed_dt"].min(), "fold-training label not public"
+    print(f"ok  real-time tuning: {len(seen)} fold fits, every label public at its decision date")
+
+
 def test_history_training_only():
     """Bloomberg history deals are only used for training, all resolved before the first scored SEC deal."""
     for run in ("history", "history_complete"):
@@ -129,5 +166,6 @@ if __name__ == "__main__":
     test_bhar_delisting()
     test_tuning_no_test_year()
     test_realtime_labels_public()
-    print("all checks passed")
+    test_realtime_tuning_folds()
     test_history_training_only()
+    print("all checks passed")

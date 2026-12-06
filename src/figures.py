@@ -152,6 +152,9 @@ def fig_drivers():
     sec = sec[sec["count"] >= 40]["mean"]
     rows.append((f"Sector\n({sec.idxmin()} vs {sec.idxmax()})", sec.min(), sec.max()))
     rows = sorted(rows, key=lambda r: r[2] - r[1])
+    pd.DataFrame(rows, columns=["indicator", "fail_rate_favourable", "fail_rate_unfavourable"]).assign(
+        indicator=lambda x: x["indicator"].str.replace("\n", " ")).to_csv(
+        ROOT / "outputs" / "corrected" / "drivers.csv", index=False)      # the values quoted in Section 3.2
     fig, ax = plt.subplots(figsize=(7, 4.6))
     for i, (lab, lo, hi) in enumerate(rows):
         ax.plot([lo, hi], [i, i], color="#cfcfcf", lw=3, solid_capstyle="round", zorder=1)

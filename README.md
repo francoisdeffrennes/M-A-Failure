@@ -62,7 +62,10 @@ src/                     all code, one script per step (each file starts with a 
   bloomberg_history.py  12  history acquisition events and goodwill-decline labels (licensed input, not included)
   realtime_history.py   13  real-time walk-forward with the history added to training (declared run + robustness)
   history_results.py    14  history tables and Figure 6
-tests/test_pipeline.py      checks: real-time labels, training windows, training-only preprocessing, BHAR, tuning
+  history_proxy_check.py 17 agreement of the goodwill-decline proxy with the SEC impairment label (88%, Section 2.7)
+  regularisation_check.py 18 exploratory: SEC-only real-time logit with fixed penalties (Section 3.6)
+tests/test_pipeline.py  19  checks: real-time labels and tuning folds, training windows, training-only preprocessing,
+                            BHAR, history used for training only
 HISTORY_PLAN.md             history extension: plan, amendment and robustness run, each written before its run
 PREREGISTRATION.md          hypotheses, models and settings frozen before the final test (code hash 8a18c19d6666548c)
 STOCK_TEST_PLAN.md          stock test declared before the Bloomberg data were downloaded
@@ -78,7 +81,7 @@ On a computer:
 ```bash
 git clone https://github.com/francoisdeffrennes/M-A-Failure.git
 cd M-A-Failure
-pip install -r requirements.txt
+pip install -r requirements.txt     # Python 3.12 or later (the pinned versions need it)
 ./run_everything.sh
 ```
 
@@ -110,10 +113,15 @@ any Bloomberg terminal.
 
 The Bloomberg prices are not redistributed. `outputs/bloomberg_template.xlsx` re-downloads them on any Bloomberg
 terminal (save the filled file as `data/bloomberg/bloomberg_prices.xlsx`). Without it, the stock test runs on Yahoo
-prices only, which covers 63% of deals instead of 85% and is biased toward surviving acquirers.
+prices only, which covers 63% of deals instead of 85% and is biased toward surviving acquirers. For that reason
+`run_everything.sh` re-runs the declared stock test only when the Bloomberg file is present; otherwise it keeps the
+saved Table 3 and rebuilds it from the event-level returns (so a run without a terminal never overwrites the declared
+result with a Yahoo-only one).
 `outputs/stock_test/stock_test_events.csv` holds the event-level three-year returns (derived values, no prices), so
 `src/market_checks.py` reproduces Table 3's pre-registered rows without Bloomberg access.
-Yahoo prices are re-downloaded at run time, so the stock-market figures can move slightly if Yahoo revises its history.
+Yahoo prices are re-downloaded at run time, so the stock-market figures depend on the download date and can move
+slightly if Yahoo revises its history or answers with a truncated series; `fetch_prices.py` now prints a warning for
+any series shorter than 12 months (in the committed run, Arcosa, Integer and LiveRamp were affected).
 
 ### One-shot tests
 
@@ -131,4 +139,5 @@ also public at the decision date. `tests/test_pipeline.py` checks these rules.
 
 ## Use of generative AI
 
-Claude (Anthropic) was used as a coding and writing assistant. See the manuscript's acknowledgement.
+The research idea, design decisions and Bloomberg data extraction are the author's. Claude (Anthropic) wrote the
+code and drafted the manuscript; ChatGPT (OpenAI) was used for wording. See the manuscript's acknowledgement.

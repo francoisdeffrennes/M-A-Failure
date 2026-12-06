@@ -61,6 +61,13 @@ def main():
         if (i + 1) % 200 == 0:
             print(f"{i + 1} tickers", flush=True)
     px = pd.concat(series, axis=1).sort_index()
+    # Yahoo sometimes answers with only the last few months of a listed stock. Such a series is kept (the stock test
+    # then treats the deal as having no price), but it is reported, because the deal silently leaves the stock sample.
+    short = px.notna().sum()
+    short = short[short < 12].index.tolist()
+    if short:
+        print(f"WARNING: {len(short)} Yahoo series have fewer than 12 months of prices (truncated answer or recent "
+              f"listing); deals of these companies get no BHAR: {', '.join(short)}")
     px.index = px.index.astype(str)
     px.to_csv(cache)
     ff = french_monthly()
